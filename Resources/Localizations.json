@@ -1,0 +1,14 @@
+{
+  "keys": ["run", "closed", "error", "missing"],
+  "en": ["Toggle run", "Close and reopen the app to play again.", "Game stopped. Files → Changed → engine.log", "Missing game file"],
+  "ru": ["Бег вкл./выкл.", "Чтобы играть снова, закройте и откройте приложение.", "Игра остановлена. Файлы → Changed → engine.log", "Отсутствует файл игры"],
+  "zh-Hans": ["切换奔跑", "请关闭并重新打开应用以再次游玩。", "游戏已停止。文件 → Changed → engine.log", "缺少游戏文件"],
+  "zh-Hant": ["切換奔跑", "請關閉並重新開啟 App 以再次遊玩。", "遊戲已停止。檔案 → Changed → engine.log", "缺少遊戲檔案"],
+  "ja": ["走る／歩く", "もう一度プレイするにはアプリを開き直してください。", "ゲームが停止しました。ファイル → Changed → engine.log", "ゲームファイルがありません"],
+  "ko": ["달리기 전환", "다시 플레이하려면 앱을 닫고 다시 여세요.", "게임이 중지되었습니다. 파일 → Changed → engine.log", "게임 파일이 없습니다"],
+  "pt": ["Alternar corrida", "Feche e reabra o app para jogar novamente.", "Jogo interrompido. Arquivos → Changed → engine.log", "Falta um arquivo do jogo"],
+  "es": ["Alternar carrera", "Cierra y vuelve a abrir la app para jugar de nuevo.", "Juego detenido. Archivos → Changed → engine.log", "Falta un archivo del juego"],
+  "th": ["สลับวิ่ง", "ปิดแล้วเปิดแอปใหม่เพื่อเล่นอีกครั้ง", "เกมหยุดทำงาน ไฟล์ → Changed → engine.log", "ไม่พบไฟล์เกม"],
+  "fr": ["Courir / marcher", "Fermez et rouvrez l’app pour rejouer.", "Jeu arrêté. Fichiers → Changed → engine.log", "Fichier de jeu manquant"],
+  "pl": ["Włącz lub wyłącz bieg", "Zamknij i otwórz aplikację, aby zagrać ponownie.", "Gra zatrzymana. Pliki → Changed → engine.log", "Brak pliku gry"]
+}
