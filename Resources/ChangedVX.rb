@@ -35,3 +35,15 @@ end
 IOS_STATS
   System.puts("[Changed] Steam statistics unavailable on iOS")
 end
+
+# RunMode sends an unbound scancode instead of Shift. Only report it as
+# the held dash button outside message windows, including number entry.
+module ChangedRunInput
+    def press?(button)
+        return true if super
+        return false unless button == Input::A && pressex?(:F13)
+        !($game_message && $game_message.visible)
+    end
+end
+
+Input.singleton_class.prepend(ChangedRunInput)

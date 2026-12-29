@@ -44,6 +44,7 @@ final class Controls: UIViewController {
     private var touches = [UITouch: Set<Int32>]()
     private let stick = Joystick()
     private var pulse = StickPulse()
+    private var tap = StickTap()
     private var stickTouch: UITouch?
     private var viewportSize = CGSize.zero
     private var runMode = RunMode()
@@ -238,12 +239,22 @@ final class Controls: UIViewController {
         }
     }
 
+    private func pulseDirection(_ keys: Set<Int32>) {
+        pulse.press(keys, at: ProcessInfo.processInfo.systemUptime)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            self?.syncTouches()
+        }
+    }
+
     private func update(_ changed: Set<UITouch>, ended: Bool = false) {
         guard running else { return }
         for touch in changed {
             let previous = touches.removeValue(forKey: touch)
             if ended {
                 if touch === stickTouch {
+                    if let arrow = tap.finish(), touch.phase == .ended {
+                        pulseDirection([arrow])
+                    }
                     stickTouch = nil
                     stick.reset()
                 }
@@ -252,16 +263,14 @@ final class Controls: UIViewController {
             let p = touch.location(in: view)
             let distance = hypot(p.x - stick.frame.midX, p.y - stick.frame.midY)
             if touch.phase == .began && stickTouch == nil && distance <= stick.bounds.midX + 10 {
-                pulse = StickPulse()
+                tap.begin(touch: p, center: stick.center, padRadius: stick.bounds.midX)
                 stickTouch = touch
             }
             if touch === stickTouch {
                 let next = stick.track(p)
                 if previous != next && !next.isEmpty {
-                    pulse.press(next, at: ProcessInfo.processInfo.systemUptime)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                        self?.syncTouches()
-                    }
+                    tap.cancel()
+                    pulseDirection(next)
                 }
                 touches[touch] = next
                 // Debounce sector boundaries without delaying movement.
@@ -293,6 +302,7 @@ final class Controls: UIViewController {
     }
     func releaseKeys() {
         pulse = StickPulse()
+        tap.cancel()
         touches.removeAll()
         stickTouch = nil
         stick.reset()

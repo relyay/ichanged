@@ -26,7 +26,8 @@ final class Joystick: UIView {
         super.layoutSubviews()
         let r = bounds.width / 2
         layer.cornerRadius = r
-        thumb.bounds = CGRect(x: 0, y: 0, width: r*0.88, height: r*0.88)
+        let diameter = bounds.width * Input.thumbRatio
+        thumb.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
         thumb.center = CGPoint(x: r + offset.x, y: r + offset.y)
     }
 

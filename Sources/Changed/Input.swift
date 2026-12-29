@@ -1,6 +1,8 @@
 import Foundation
 
 enum Input {
+    static let thumbRatio: CGFloat = 0.44
+
     // Movement remains digital in RGSS2, but the thumb follows the finger
     // continuously and stops at the rim even if the finger goes farther.
     static func stick(dx: CGFloat, dy: CGFloat, radius: CGFloat) -> (offset: CGPoint, keys: Set<Int32>) {
@@ -31,6 +33,29 @@ enum Input {
     }
 }
 
+// A tap outside the thumb selects one arrow in number entry and menus.
+// Wait for lift so an off-center drag can still start in any direction.
+struct StickTap {
+    private var arrow: Int32?
+
+    mutating func begin(touch: CGPoint, center: CGPoint, padRadius: CGFloat) {
+        let dx = touch.x - center.x
+        let dy = touch.y - center.y
+        guard padRadius > 0, hypot(dx, dy) > padRadius * Input.thumbRatio else {
+            arrow = nil
+            return
+        }
+        arrow = abs(dx) > abs(dy) ? (dx < 0 ? 80 : 79) : (dy < 0 ? 82 : 81)
+    }
+
+    mutating func cancel() { arrow = nil }
+
+    mutating func finish() -> Int32? {
+        defer { cancel() }
+        return arrow
+    }
+}
+
 // Let a quick flick survive a frame boundary without delaying a direction change.
 struct StickPulse {
     private var keys = Set<Int32>()
@@ -46,16 +71,17 @@ struct StickPulse {
     }
 }
 
-// Keep the player's choice across pauses, but only inject Shift while moving.
-// This leaves the RGSS action key released in dialogs and when stationary.
+// F13 is unbound in mkxp. ChangedVX.rb reads it without letting Shift
+// compete with the arrows for the engine's single repeating button.
 struct RunMode {
+    static let runSignal: Int32 = 104
     private(set) var enabled = false
 
     mutating func toggle() { enabled.toggle() }
 
     func keys(for pressed: Set<Int32>) -> Set<Int32> {
         guard enabled, pressed.contains(where: { (79...82).contains($0) }) else { return pressed }
-        return pressed.union([225])
+        return pressed.union([Self.runSignal])
     }
 }
 
